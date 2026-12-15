@@ -3,13 +3,13 @@ project:
   output-dir: _site
   resources:
     - robots.txt
-    - cartes/                 # dossier copié tel quel (page des cartes + les 2 cartes)
+    - cartes/
 
 lang: fr
 
 website:
   title: "Inventaire de Vaulnaveys-le-Haut"
-  site-url: "https://TON-COMPTE.github.io/inventaire-vlh/"   # à adapter
+  site-url: "https://clubrosalia38.github.io/ABC_Vaulnaveys-le-Haut/"
   description: "Inventaire de la commune de Vaulnaveys-le-Haut par ROSALIA"
   page-navigation: false
   search: false
