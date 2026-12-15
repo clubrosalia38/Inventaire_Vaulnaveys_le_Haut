@@ -102,7 +102,14 @@ function render() {
   }
   function lo() { rib.forEach(r => r.style.fillOpacity = .38); nodes.forEach(nd => nd.els.forEach(e => e.style.opacity = 1)); $("tip").style.display = "none"; }
 }
-function tip(e, html) { const t = $("tip"); t.innerHTML = html; t.style.display = "block"; t.style.left = (e.clientX + 14) + "px"; t.style.top = (e.clientY + 14) + "px"; }
+function tip(e, html) {   // bulle d'info : à droite et en dessous de la souris, sauf si elle sort de la fenêtre
+  const t = $("tip"); t.innerHTML = html; t.style.display = "block";
+  const w = t.offsetWidth, h = t.offsetHeight, m = 14;
+  let x = e.clientX + m, y = e.clientY + m;
+  if (x + w > innerWidth - 4) x = e.clientX - m - w;
+  if (y + h > innerHeight - 4) y = e.clientY - m - h;
+  t.style.left = Math.max(4, x) + "px"; t.style.top = Math.max(4, y) + "px";
+}
 
 function bloc(titre, items, set, swatch) {
   const d = document.createElement("div"); d.className = "grp";
