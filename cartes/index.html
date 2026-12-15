@@ -1,0 +1,86 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, noai, noimageai">
+<title>Inventaire de Vaulnaveys-le-Haut – cartes interactives</title>
+
+<style>
+  :root { --accent: #b509ac; --barre: 34px; }   /* hauteur de la barre d'onglets */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff;
+               font: 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #3a3a3a; }
+
+  .barre { height: var(--barre); display: flex; align-items: center; gap: 4px;
+           padding: 0 6px; border-bottom: 1px solid #e3e3e3; white-space: nowrap; }
+  .onglet { padding: 3px 10px; border-radius: 6px; color: inherit; text-decoration: none; flex: none; }
+  .onglet:hover { background: #f1f3f5; }
+  .onglet.actif { background: var(--accent); color: #fff; }
+  .retour { margin-left: auto; color: #6c757d; text-decoration: none; font-size: 13px; flex: none; padding-left: 10px; }
+  .retour:hover { color: var(--accent); }
+
+  /* les cartes occupent tout le reste de l'écran (100dvh : correct aussi sur téléphone) */
+  .zone { position: relative; height: calc(100vh - var(--barre)); height: calc(100dvh - var(--barre)); }
+  .zone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; }
+  .zone iframe.actif { visibility: visible; }   /* « visibility » et non « display:none » : la carte garde sa taille */
+
+</style>
+</head>
+<body>
+
+<nav class="barre">
+  <a class="onglet" href="#carte_ABC_VLH"   data-src="carte_VLH_full.html">Carte de l'ABC</a>
+  <a class="onglet" href="#network" data-src="reseau_interactif.html">Interactions Abeilles-Fleurs</a>
+  <a class="retour" href="../">← Accueil</a>
+</nav>
+
+<div class="zone" id="zone"></div>
+
+<script>
+(function () {
+  var onglets = Array.prototype.slice.call(document.querySelectorAll(".onglet"));
+  var zone = document.getElementById("zone");
+  var cadres = {};
+
+  // Force chaque carte folium à occuper exactement l'écran, même si elle a été
+  // créée avec une taille fixe en pixels (folium.Map(width=..., height=...)) :
+  // plus de barres de défilement.
+  function ajuster(f) {
+    try {
+      var doc = f.contentDocument, win = f.contentWindow;
+      if (!doc.querySelector(".folium-map")) return;   // seulement les cartes folium (pas le réseau, etc.)
+      var st = doc.createElement("style");
+      st.textContent = "html,body{overflow:hidden!important}" +
+        ".folium-map{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;" +
+        "min-width:0!important;min-height:0!important}";
+      doc.head.appendChild(st);
+      doc.querySelectorAll(".folium-map").forEach(function (d) {
+        if (win[d.id] && win[d.id].invalidateSize) win[d.id].invalidateSize();   // Leaflet recalcule la taille
+      });
+    } catch (e) { /* fichier ouvert hors serveur : on laisse la carte telle quelle */ }
+  }
+
+  function afficher() {
+    var cle = location.hash.slice(1);
+    var choisi = onglets.filter(function (o) { return o.getAttribute("href") === "#" + cle; })[0] || onglets[0];
+    onglets.forEach(function (o) {
+      var actif = o === choisi, src = o.dataset.src;
+      o.classList.toggle("actif", actif);
+      if (actif && !cadres[src]) {               // chaque carte n'est chargée qu'au premier affichage
+        var f = document.createElement("iframe");
+        f.src = src; f.title = o.textContent; f.setAttribute("allowfullscreen", "");
+        f.addEventListener("load", function () { ajuster(f); });
+        zone.appendChild(f); cadres[src] = f;
+      }
+      if (cadres[src]) cadres[src].classList.toggle("actif", actif);
+    });
+    document.title = choisi.textContent + " – Inventaire de Vaulnaveys-le-Haut";
+  }
+  window.addEventListener("hashchange", afficher);
+  afficher();
+})();
+</script>
+</body>
+</html>

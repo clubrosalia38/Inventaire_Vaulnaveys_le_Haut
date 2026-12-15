@@ -1,0 +1,44 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - robots.txt
+    - cartes/                 # dossier copié tel quel (page des cartes + les 2 cartes)
+
+lang: fr
+
+website:
+  title: "Inventaire de Vaulnaveys-le-Haut"
+  site-url: "https://TON-COMPTE.github.io/inventaire-vlh/"   # à adapter
+  description: "Inventaire de la commune de Vaulnaveys-le-Haut par ROSALIA"
+  page-navigation: false
+  search: false
+
+  navbar:
+    left: []
+    right:
+      - text: "Présentation"
+        href: index.qmd
+      - text: "Carte interactive"
+        href: cartes/index.html#carte_ABC_VLH
+      - text: "Interactions abeilles-fleurs"
+        href: cartes/index.html#network
+
+  page-footer:
+    center: "© 2026 Inventaire de Vaulnaveys-le-Haut par ROSALIA"
+
+format:
+  html:
+    theme:
+      light: [cosmo, assets/theme.scss]
+      dark:  [darkly, assets/theme.scss, assets/theme-dark.scss]
+    toc: false
+    lightbox: true
+    link-external-newwindow: true
+    anchor-sections: false
+    code-copy: false
+    html-math-method: plain
+
+filters:
+  - assets/carousel.lua
+  - assets/indexation.lua
